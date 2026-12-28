@@ -81,6 +81,7 @@ function idle() { $("rec").disabled = $("go").disabled = false; $("rec").textCon
 function stopAudio() { live?.stream.getTracks().forEach(t => t.stop()); live?.ctx.close(); live = null; }
 worker.onmessage = ({ data }) => {
   if (data.error) { stopAudio(); idle(); return say(data.error); }
+  if (data.status) return say(data.status);
   if (data.ready) return live && say("Listening… speak now.");
   let open = [];
   for (const e of data.events) {
@@ -99,6 +100,7 @@ worker.onmessage = ({ data }) => {
   $("stats").textContent = `${fluency.words_per_minute} words per minute, ${pauses} pauses over 1 s`;
   say("Check the transcript, then analyze.");
 };
+worker.onerror = e => { stopAudio(); idle(); say("The speech engine could not start: " + (e.message || "worker.js failed to load")); };
 const tap = `registerProcessor("tap", class extends AudioWorkletProcessor {
   buf = new Float32Array(1600); n = 0;
   process([[c]]) { if (c) for (const v of c) { this.buf[this.n++] = v; if (this.n === 1600) { this.port.postMessage(this.buf.slice()); this.n = 0; } } return true; }

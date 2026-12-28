@@ -8,7 +8,19 @@ const str = p => { if (!p) return ""; const m = mem(); let e = p; while (m[e]) e
 async function file(url, optional) {
   const r = await fetch(url);
   if (!r.ok) { if (optional) return null; throw new Error("Missing file: " + url); }
-  let b = await r.arrayBuffer();
+  const chunks = [], total = +r.headers.get("Content-Length");
+  let got = 0, shown = -1;
+  for (const reader = r.body.getReader();;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    const step = Math.floor(got / 1048576);
+    if (url.includes(".tzf") && step > shown) {
+      shown = step;
+      postMessage({ status: `Downloading the speech model: ${step} MB` + (total ? ` of ${Math.round(total / 1048576)} MB` : "") });
+    }
+  }
+  let b = await new Blob(chunks).arrayBuffer();
   const h = new Uint8Array(b, 0, 2);
   if (h[0] === 0x1f && h[1] === 0x8b)
     b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
