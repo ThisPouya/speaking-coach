@@ -24,7 +24,7 @@ small{color:var(--mute)}label input[type=checkbox]{width:auto}#status{color:var(
 <p><input id="model" placeholder="Model name (pick above or type it)" dir="ltr"></p>
 <div class="row"><button id="test">Test connection</button><span id="check" role="status" dir="auto"></span></div>
 <label>Explain in <input id="lang" list="langs" value="Persian (فارسی)"></label><datalist id="langs"><option>Persian (فارسی)<option>English<option>Arabic<option>Turkish<option>Spanish</datalist></details>
-<section><div class="row"><button id="rec" class="primary">Start recording</button><span id="status" role="status"></span></div>
+<section><div class="row"><button id="rec" class="primary">Start recording</button><button id="wipe">Clear text</button><button id="clear">Clear report</button><button id="demo">See a sample report</button><span id="status" role="status"></span></div>
 <textarea id="text" class="en" placeholder="Your transcript appears here. Fix any words that were misheard, or type/paste text."></textarea>
 <div class="row"><button id="go" class="primary">Analyze my speaking</button><small id="stats"></small></div></section>
 <div id="report"></div>
@@ -169,6 +169,30 @@ function render(text) {
     + box("Keep talking", `<p class="en">${esc(r.question)}</p>`);
   $("export").hidden = false;
 }
+$("demo").onclick = () => {
+  if (live) return say("Stop recording first.");
+  const text = "Hi everyone. Yesterday I start a new project. I am very interesting in artificial intelligence and I want to focus in improve my English. It is a plus chance for me.";
+  $("text").value = text; fluency = null; $("stats").textContent = "";
+  report = { summary: "این یک گزارش نمونه است. منظورت روشن است؛ روی زمان گذشته و حرف اضافه تمرین کن.", level: "B1",
+    strengths: ["ایده‌ها را با ترتیب روشن گفتی."],
+    corrected: "Hi everyone. Yesterday I started a new project. I am very interested in artificial intelligence, and I want to focus on improving my English. It is a great opportunity for me.",
+    grammar: [
+      { original: "I start", fixed: "I started", why: "برای کاری که دیروز انجام شده از گذشته استفاده کن.", title: "Simple past", formula: "subject + past verb", examples: ["I started a course yesterday."] },
+      { original: "very interesting in", fixed: "very interested in", why: "interested احساس فرد است و interesting ویژگی چیز.", title: "interested vs. interesting", formula: "be interested in + noun", examples: ["I am interested in design."] },
+      { original: "focus in improve", fixed: "focus on improving", why: "بعد از focus حرف on و فعل ing‌دار می‌آید.", title: "focus on + -ing", formula: "focus on + verb-ing", examples: ["Focus on speaking."] }],
+    vocab: [{ original: "a plus chance", better: "a great opportunity", why: "ترکیب طبیعی‌تر است.", definition: "a good chance to do something", synonyms: "valuable chance", examples: ["This job is a great opportunity."] }],
+    fluency: "در گزارش واقعی، سرعت گفتار و مکث‌ها هم بررسی می‌شوند.", priorities: ["Past tense", "Prepositions", "Collocations"], question: "What is your new project about?" };
+  render(text); say("Sample report. Record your own voice to get yours.");
+  $("report").scrollIntoView({ behavior: "smooth" });
+};
+$("wipe").onclick = () => {
+  if (live || $("rec").disabled) return say("Wait until recording finishes.");
+  $("text").value = ""; $("stats").textContent = ""; fluency = null; committed = []; say(""); $("text").focus();
+};
+$("clear").onclick = () => {
+  if ($("go").disabled && !live) return say("Wait until the analysis finishes.");
+  report = null; $("report").innerHTML = ""; $("export").hidden = true; say("");
+};
 document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
   const kind = b.dataset.k, cell = s => esc(s).replace(/[\t\r\n]+/g, " ");
   const picked = [...document.querySelectorAll(`[data-kind="${kind}"]:checked`)].map(c => report[kind][c.value]);
