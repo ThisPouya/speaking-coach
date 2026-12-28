@@ -1,0 +1,20 @@
+name: deploy
+on:
+  push: { branches: [main], tags: ["v*"] }
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh get-asr.sh && mkdir site && cp -r index.html worker.js asr LICENSE THIRD_PARTY_NOTICES.md README.md site/
+      - if: github.ref_type == 'branch'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - if: github.ref_type == 'branch'
+        uses: actions/deploy-pages@v4
+      - if: github.ref_type == 'tag'
+        run: cd site && zip -qr ../speaking-coach.zip . && cd .. && gh release create "$GITHUB_REF_NAME" speaking-coach.zip --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }

@@ -1,0 +1,8 @@
+asr/
+site/
+.tinyasr/
+*.zip
+*.part
+.env
+.DS_Store
+Thumbs.db
