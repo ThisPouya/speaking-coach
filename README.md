@@ -4,6 +4,10 @@ Practice spoken English and get coaching notes from an AI model. Speech is trans
 
 **Live demo:** https://ThisPouya.github.io/speaking-coach/
 
+
+https://github.com/user-attachments/assets/aade0857-2c1a-48a2-9982-ffbb3e6321f7
+
+
 ## Features
 - Live transcript while you speak, editable before analysis
 - Grammar, word choice, collocations, natural rewrite, fluency notes and practice priorities
